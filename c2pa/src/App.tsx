@@ -1,4 +1,5 @@
 import { BitmovinPlayer } from 'bitmovin-player-react';
+import { UIComponentLayoutOverride, UIFactory } from 'bitmovin-player-ui';
 import 'bitmovin-player-ui/dist/css/bitmovinplayer-ui.css';
 import './App.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -84,6 +85,14 @@ function App() {
       player.current.on(PlayerEvent.SegmentRequestFinished, event => {
         c2paValidator.onSegmentRequestFinished(event as SegmentRequestFinishedEvent);
       });
+
+      // The C2PA assets ship captions, so surface the caption toggle in the
+      // control bar instead of making viewers open the settings panel.
+      UIFactory.buildUI(player.current, {
+        componentLayoutOverrides: {
+          CaptionToggleButton: UIComponentLayoutOverride.Include,
+        },
+      });
     }
   }, []);
 
@@ -94,9 +103,8 @@ function App() {
         muted: true,
         autoplay: true,
       },
-      ui: {
-        playbackSpeedSelectionEnabled: true,
-      },
+      // The UI is built explicitly below so the caption toggle can be added.
+      ui: false,
       network: {
         preprocessHttpResponse: c2paValidator.preprocessHttpResponse,
       },
